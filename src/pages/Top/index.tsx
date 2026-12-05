@@ -1,4 +1,4 @@
-import { createForm, Field, Form } from "@formisch/solid/v2";
+import { createForm, Field, Form, reset } from "@formisch/solid/v2";
 import { apiOrigin } from "../../config";
 import * as v from "valibot";
 import { PostSchema } from "../../schemas/post";
@@ -19,6 +19,7 @@ const Top = () => {
         if (!response.ok) {
             throw new Error("投稿に失敗しました");
         }
+        reset(postForm);
     };
 
     return (
@@ -40,7 +41,7 @@ const Top = () => {
                             </div>
                         )}
                     </Field>
-                    <button type="submit">投稿</button>
+                    <button type="submit" disabled={postForm.isSubmitting}>{postForm.isSubmitting ? "投稿中..." : "投稿"}</button>
                 </Form>
             </div>
         </div>
