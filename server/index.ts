@@ -19,10 +19,16 @@ app.post("/api/posts", async (c) => {
   if (!result.success) {
     return c.json({ message: result.issues[0]?.message }, 400);
   }
-  const [post] = await db.insert(posts).values({ body: result.output.body }).returning();
+  const [post] = await db
+    .insert(posts)
+    .values({ body: result.output.body })
+    .returning();
   return c.json(post, 201);
 });
 
-serve({ fetch: app.fetch, hostname: url.hostname, port: Number(url.port) }, () => {
-  console.log(apiOrigin);
-});
+serve(
+  { fetch: app.fetch, hostname: url.hostname, port: Number(url.port) },
+  () => {
+    console.log(apiOrigin);
+  },
+);
