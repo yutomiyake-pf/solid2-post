@@ -28,10 +28,12 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "postgres": "^4.2.0",
+    "ress": "^6.0.0",
     "solid-js": "^2.0.0"
   }
 }

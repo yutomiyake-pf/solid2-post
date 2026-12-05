@@ -1,5 +1,6 @@
-import './App.css';
+import "ress/dist/ress.min.css";
+import { Router } from './router';
 
 export default function App() {
-  return <></>;
+  return <Router />;
 }
