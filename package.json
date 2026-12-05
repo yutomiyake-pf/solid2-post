@@ -1,0 +1,31 @@
+{
+  "name": "example-bare",
+  "version": "0.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k npm:dev:web npm:dev:api",
+    "dev:web": "vite",
+    "dev:api": "tsx watch --tsconfig server/tsconfig.json server/index.ts",
+    "build": "vite build",
+    "serve": "vite preview",
+    "lint": "oxlint src"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@solidjs/diagnostics": "^2.0.0",
+    "@solidjs/vite-plugin": "^3.0.0",
+    "concurrently": "^10.1.0",
+    "eslint-plugin-solid": "~0.20.0",
+    "oxlint": "~1.92.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@solidjs/web": "^2.0.0",
+    "hono": "^4.13.23",
+    "solid-js": "^2.0.0"
+  }
+}
