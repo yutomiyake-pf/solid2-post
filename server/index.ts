@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { PostSchema } from "../src/schemas/post";
 import { db } from "./db";
 import { posts } from "./db/schema";
+import { count, desc } from "drizzle-orm";
 
 const apiOrigin = process.env.API_ORIGIN;
 if (!apiOrigin) throw new Error("API_ORIGIN is not set");
@@ -24,6 +25,27 @@ app.post("/api/posts", async (c) => {
     .values({ body: result.output.body })
     .returning();
   return c.json(post, 201);
+});
+
+app.get("/api/posts", async (c) => {
+  const pageSize = 10;
+  const page = Math.max(1, Number(c.req.query("page") ?? 1) || 1);
+  const offset = (page - 1) * pageSize;
+  const [{ total }] = await db.select({ total: count() }).from(posts);
+  const rows = await db
+    .select()
+    .from(posts)
+    .orderBy(desc(posts.createdAt), desc(posts.id))
+    .limit(pageSize)
+    .offset(offset);
+
+  return c.json({
+    posts: rows,
+    page,
+    pageSize,
+    total,
+    totalPages: Math.ceil(total / pageSize),
+  });
 });
 
 serve(
