@@ -1,56 +1,84 @@
-## Solid `bare` template
+# Solid2 投稿
 
-The smallest useful Solid 2.0 app: `solid-js` + `@solidjs/web`, no router, no server dependencies.
+名前なしで投稿できる掲示板です。投稿への返信といいねができます。返信への返信はありません。
 
-**Deployment contract:** `vite build` emits a purely static site — deploy `dist/client` to any static host. No server, no `start` script: Node hosts that run `npm start` after building (Firebase App Hosting, most buildpacks) need either the platform's static product or the SSR flip — see `basic`'s README. The client ships only Solid and your component.
+## 技術スタック
 
-## How it works
+| 役割 | 採用 |
+| --- | --- |
+| UI | [Solid 2](https://v2.solidjs.com)（`solid-js` / `@solidjs/web`） |
+| ルーティング | `@solidjs/router` |
+| ビルド | Vite（`@solidjs/vite-plugin`） |
+| フォーム | Formisch（`@formisch/solid`）+ Valibot |
+| API | Hono（`@hono/node-server`） |
+| DB | PostgreSQL 19（Docker） |
+| ORM | Drizzle ORM + postgres.js |
+| 日時 | dayjs |
 
-There is no `index.html` and no mount file. `@solidjs/vite-plugin`'s turnkey mode (`start: true` in `vite.config.ts`) generates the entries around two conventions:
+画面は `http://localhost:3000`、API は `http://127.0.0.1:3001` です。
 
-- **`src/App.tsx`** — the app. A plain default-exported component; everything you build lives under it.
-- **`src/Document.tsx`** — the document shell, the new `index.html`. It renders the full `<html>` and is where head tags go (title, meta, favicon). It is compiled only into the prerendered static shell and adds **zero client-side JS**. Delete it to fall back to the plugin's built-in shell.
+## 必要なもの
 
-`vite build` prerenders the shell into `dist/client/index.html` and emits the client assets alongside it.
+- Node.js（npm）
+- Docker
 
-## Usage
+## 環境構築
 
-Those templates dependencies are maintained via [pnpm](https://pnpm.io) via `pnpm up -Lri`.
-
-This is the reason you see a `pnpm-lock.yaml`. That being said, any package manager will work. This file can be safely be removed once you clone a template.
+### 1. 依存関係を入れる
 
 ```bash
-$ npm install # or pnpm install or yarn install
+npm install
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+### 2. 環境変数を置く
 
-## Available Scripts
+プロジェクト直下に `.env` を作ります。
 
-In the project directory, you can run:
+```bash
+DATABASE_URL=postgres://app:app@127.0.0.1:5432/posts
+API_ORIGIN=http://127.0.0.1:3001
+```
 
-### `npm run dev`
+`DATABASE_URL` は API と Drizzle Kit が読みます。`API_ORIGIN` は API の待受先で、ブラウザからも参照します。
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+### 3. PostgreSQL を起動する
 
-The page will reload if you make edits.<br>
+```bash
+docker compose up -d
+```
 
-### `npm run build`
+`127.0.0.1:5432` を使います。別の PostgreSQL が同じポートを掴んでいると起動に失敗します。
 
-Builds the static production site to `dist/client`.
+### 4. マイグレーションを適用する
 
-### `npm run serve`
+```bash
+npm run db:migrate
+```
 
-Serves the production build locally.
+スキーマを変えたあとは、次の順で反映します。
 
-## The `ssr` flip
+```bash
+npm run db:generate
+npm run db:migrate
+```
 
-Streaming SSR is one boolean: add `ssr: true` next to `start: true` in `vite.config.ts`. `src/App.tsx` and `src/Document.tsx` carry over unchanged: `<HydrationScript />` is already in place in the Document (in client mode it is stripped from the static shell). The build then emits a request handler to `dist/server` instead of a purely static site; to run it on Node, use `start: { nodeServer: true }` so the build also emits a ready-to-run `dist/server/node.js` (`fullstack`'s README covers deployment).
+### 5. 開発サーバーを起動する
 
-## Growing out of `bare`
+```bash
+npm run dev
+```
 
-- **A router, file-system routes, per-page titles, and testing** come with the `basic` template — same structure, more floors.
-- **A server** (data loading, mutations, sessions, API routes) is the `fullstack` template.
+Vite（画面）と Hono（API）が同時に起動します。ブラウザで [http://localhost:3000](http://localhost:3000) を開きます。
 
-## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+## スクリプト
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 画面と API を起動する |
+| `npm run dev:web` | 画面だけ起動する |
+| `npm run dev:api` | API だけ起動する |
+| `npm run build` | 画面を `dist/client` にビルドする |
+| `npm run serve` | ビルド結果をローカルで配信する |
+| `npm run db:generate` | スキーマからマイグレーションを生成する |
+| `npm run db:migrate` | マイグレーションを適用する |
+| `npm run format` | Prettier で整形する |
