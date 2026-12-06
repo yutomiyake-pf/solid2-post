@@ -67,6 +67,25 @@ app.post("/api/posts/:id/likes", async (c) => {
   return c.json(post);
 });
 
+app.post("/api/replies/:id/likes", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id < 1) {
+    return c.json({ message: "返信が見つかりません" }, 404);
+  }
+
+  const [reply] = await db
+    .update(replies)
+    .set({ likeCount: sql`${replies.likeCount} + 1` })
+    .where(eq(replies.id, id))
+    .returning();
+
+  if (!reply) {
+    return c.json({ message: "返信が見つかりません" }, 404);
+  }
+
+  return c.json(reply);
+});
+
 app.get("/api/posts/:id", async (c) => {
   const id = Number(c.req.param("id"));
   if (!Number.isInteger(id) || id < 1) {
@@ -80,6 +99,40 @@ app.get("/api/posts/:id", async (c) => {
   }
 
   return c.json(post);
+});
+
+app.post("/api/posts/:id/replies", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id < 1) {
+    return c.json({ message: "投稿が見つかりません" }, 404);
+  }
+
+  const result = v.safeParse(PostSchema, await c.req.json());
+  if (!result.success) {
+    return c.json({ message: result.issues[0]?.message }, 400);
+  }
+
+  const [post] = await db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(eq(posts.id, id));
+
+  if (!post) {
+    return c.json({ message: "投稿が見つかりません" }, 404);
+  }
+
+  const [reply] = await db
+    .insert(replies)
+    .values({ postId: id, body: result.output.body })
+    .returning();
+
+  const pageSize = 10;
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(replies)
+    .where(eq(replies.postId, id));
+
+  return c.json({ ...reply, page: Math.ceil(total / pageSize) }, 201);
 });
 
 app.get("/api/posts/:id/replies", async (c) => {
